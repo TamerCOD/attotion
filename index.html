@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система аттестации стажёров</title>
+    <style>
+        :root {
+            --primary-color: #ff3fa6;
+            --secondary-color: #f8f9fa;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--text-color);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .navbar-item {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .navbar-item:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .navbar-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            color: var(--text-color);
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            background-color: transparent;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            color: white;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #e02d8f;
+            border-color: #e02d8f;
+        }
+        
+        .btn-success {
+            color: white;
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .btn-danger {
+            color: white;
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 0.375rem 0.75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--text-color);
+            background-color: white;
+            background-clip: padding-box;
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(255, 63, 166, 0.25);
+        }
+        
+        .table {
+            width: 100%;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .table thead th {
+            vertical-align: bottom;
+            border-bottom: 2px solid var(--border-color);
+            background-color: var(--secondary-color);
+        }
+        
+        .table tbody + tbody {
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+        
+        .badge-success {
+            color: white;
+            background-color: var(--success-color);
+        }
+        
+        .badge-warning {
+            color: var(--text-color);
+            background-color: var(--warning-color);
+        }
+        
+        .badge-danger {
+            color: white;
+            background-color: var(--danger-color);
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .alert {
+            position: relative;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+        }
+        
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            outline: 0;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-dialog {
+            position: relative;
+            width: auto;
+            margin: 0.5rem;
+            pointer-events: none;
+        }
+        
+        .modal-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            pointer-events: auto;
+            background-color: white;
+            background-clip: padding-box;
+            border: 1px solid rgba(0,0,0,0.2);
+            border-radius: 0.3rem;
+            outline: 0;
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-title {
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+        
+        .modal-body {
+            position: relative;
+            flex: 1 1 auto;
+            padding: 1rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        @media (min-width: 576px) {
+            .modal-dialog {
+                max-width: 500px;
+                margin: 1.75rem auto;
+            }
+        }
+        
+        .question-item {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+        }
+        
+        .attestation-result {
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0.25rem;
+            background-color: var(--secondary-color);
+        }
+        
+        .result-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .result-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .result-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-page" class="page">
+        <div class="login-container">
+            <h1 class="login-title">Система аттестации стажёров</h1>
+            <div id="login-alert"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login" class="form-label">Логин</label>
+                    <input type="text" class="form-control" id="login" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Пароль</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-page" class="page">
+        <nav class="navbar">
+            <div class="container navbar-container">
+                <a href="#" class="navbar-brand">Аттестация стажёров</a>
+                <div class="navbar-menu">
+                    <a href="#" class="navbar-item" data-page="dashboard">Главная</a>
+                    <a href="#" class="navbar-item" data-page="tickets" id="tickets-link">Билеты</a>
+                    <a href="#" class="navbar-item" data-page="candidates" id="candidates-link">Кандидаты</a>
+                    <a href="#" class="navbar-item" data-page="sessions" id="sessions-link">Сессии</a>
+                    <a href="#" class="navbar-item" data-page="attestations" id="attestations-link">Аттестации</a>
+                    <a href="#" class="navbar-item" data-page="new-attestation" id="new-attestation-link">Новая аттестация</a>
+                    <a href="#" class="navbar-item" data-page="settings" id="settings-link">Настройки</a>
+                    <a href="#" class="navbar-item" id="logout-link">Выйти</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div id="dashboard-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Главная панель</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="dashboard-stats"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tickets-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Билеты</h2>
+                        <button class="btn btn-primary" id="create-ticket-btn">Создать билет</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="tickets-alert"></div>
+                        <table class="table" id="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Группа</th>
+                                    <th>Создал</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="candidates-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Кандидаты</h2>
+                        <button class="btn btn-primary" id="create-candidate-btn">Добавить кандидата</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="candidates-alert"></div>
+                        <table class="table" id="candidates-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ФИО</th>
+                                    <th>Группа</th>
+                                    <th>Подгруппа</th>
+                                    <th>Язык</th>
+                                    <th>Аккаунт</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="candidates-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sessions-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Сессии</h2>
+                        <button class="btn btn-primary" id="create-session-btn">Создать сессию</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="sessions-alert"></div>
+                        <table class="table" id="sessions-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Дата</th>
+                                    <th>Группа</th>
+                                    <th>Кандидаты</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessions-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="attestations-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Аттестации</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="attestation-filter" class="form-label">Фильтр</label>
+                            <select class="form-control" id="attestation-filter">
+                                <option value="all">Все аттестации</option>
+                                <option value="today">Сегодня</option>
+                                <option value="week">За неделю</option>
+                                <option value="month">За месяц</option>
+                            </select>
+                        </div>
+                        <div id="attestations-alert"></div>
+                        <table class="table" id="attestations-table">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Кандидат</th>
+                                    <th>Сессия</th>
+                                    <th>Билет</th>
+                                    <th>Теория %</th>
+                                    <th>Практика %</th>
+                                    <th>Общий %</th>
+                                    <th>Статус</th>
+                                    <th>Оценка</th>
+                                    <th>Проверяющий</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attestations-list"></tbody>
+                        </table>
+                        <div>
+                            <button class="btn btn-primary" id="export-csv-btn">Экспорт в CSV</button>
+                            <button class="btn btn-primary" id="export-pdf-btn">Экспорт в PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="new-attestation-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Новая аттестация</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="new-attestation-alert"></div>
+                        <form id="new-attestation-form">
+                            <div class="form-group">
+                                <label for="attestation-session" class="form-label">Сессия</label>
+                                <select class="form-control" id="attestation-session" required>
+                                    <option value="">Выберите сессию</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="attestation-candidate" class="form-label">Кандидат</label>
+                                <select class="form-control" id="attestation-candidate" required>
+                                    <option value="">Выберите кандидата</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="attestation-ticket" class="form-label">Билет</label>
+                                <select class="form-control" id="attestation-ticket" required>
+                                    <option value="">Выберите билет</option>
+                                </select>
+                            </div>
+                            
+                            <div id="questions-container"></div>
+                            
+                            <div class="form-group">
+                                <label for="attestation-comment" class="form-label">Комментарий</label>
+                                <textarea class="form-control" id="attestation-comment" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="attestation-rating" class="form-label">Оценка (1-5)</label>
+                                <select class="form-control" id="attestation-rating" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="send-to-telegram" checked>
+                                    <label class="form-check-label" for="send-to-telegram">
+                                        Отправить результат в Telegram
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Сохранить аттестацию</button>
+                        </form>
+                        
+                        <div id="attestation-result" class="attestation-result" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-page" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Настройки</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="settings-alert"></div>
+                        <form id="settings-form">
+                            <div class="form-group">
+                                <label for="telegram-bot-token" class="form-label">Telegram Bot Token</label>
+                                <input type="text" class="form-control" id="telegram-bot-token">
+                            </div>
+                            <div class="form-group">
+                                <label for="telegram-chat-id" class="form-label">Telegram Chat ID</label>
+                                <input type="text" class="form-control" id="telegram-chat-id">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+                            <button type="button" class="btn btn-secondary" id="test-telegram-btn">Тест Telegram</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div class="modal" id="ticket-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ticket-modal-title">Создать билет</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="ticket-form">
+                        <input type="hidden" id="ticket-id">
+                        <div class="form-group">
+                            <label for="ticket-title" class="form-label">Название билета</label>
+                            <input type="text" class="form-control" id="ticket-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-group" class="form-label">Группа</label>
+                            <select class="form-control" id="ticket-group" required>
+                                <option value="">Выберите группу</option>
+                            </select>
+                        </div>
+                        
+                        <h5>Вопросы</h5>
+                        <div id="ticket-questions">
+                            <!-- Вопросы будут добавляться динамически -->
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" id="add-question-btn">Добавить вопрос</button>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="save-ticket-btn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="candidate-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="candidate-modal-title">Добавить кандидата</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="candidate-form">
+                        <input type="hidden" id="candidate-id">
+                        <div class="form-group">
+                            <label for="candidate-fullname" class="form-label">ФИО</label>
+                            <input type="text" class="form-control" id="candidate-fullname" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="candidate-group" class="form-label">Группа</label>
+                            <select class="form-control" id="candidate-group" required>
+                                <option value="">Выберите группу</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="candidate-subgroup" class="form-label">Подгруппа</label>
+                            <select class="form-control" id="candidate-subgroup" required>
+                                <option value="">Выберите подгруппу</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="candidate-language" class="form-label">Язык</label>
+                            <input type="text" class="form-control" id="candidate-language" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="candidate-account" class="form-label">Аккаунт</label>
+                            <input type="text" class="form-control" id="candidate-account" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="save-candidate-btn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="session-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="session-modal-title">Создать сессию</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="session-form">
+                        <input type="hidden" id="session-id">
+                        <div class="form-group">
+                            <label for="session-title" class="form-label">Название сессии</label>
+                            <input type="text" class="form-control" id="session-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="session-date" class="form-label">Дата</label>
+                            <input type="date" class="form-control" id="session-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="session-group" class="form-label">Группа</label>
+                            <select class="form-control" id="session-group" required>
+                                <option value="">Выберите группу</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="save-session-btn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="assign-candidates-modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Назначить кандидатов</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="assign-session-id">
+                    <div id="assign-candidates-list"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="save-assign-candidates-btn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Конфигурация
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxPVZ-2via1T4SytPEmuoaWy3-Gt2dkm6ctu0dJ5C9fjD9GyX719bQR6J4iVu2_IrWC/exec'; // Замените на URL вашего Google Apps Script
+        
+        // Глобальные переменные
+        let currentUser = null;
+        let groups = [];
+        let subgroups = [];
+        let tickets = [];
+        let sessions = [];
+        let candidates = [];
+        let questions = [];
+        let attestations = [];
+        
+        // Утилиты
+        function showAlert(elementId, message, type = 'danger') {
+            const alertElement = document.getElementById(elementId);
+            alertElement.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            setTimeout(() => {
+                alertElement.innerHTML = '';
+            }, 5000);
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // Обновляем активную ссылку в навигации
+            document.querySelectorAll('.navbar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+        }
+        
+        function checkAccess() {
+            if (!currentUser) {
+                showPage('login-page');
+                return false;
+            }
+            
+            // Проверяем права доступа для определенных страниц
+            const adminOnlyPages = ['tickets', 'candidates', 'sessions', 'settings'];
+            const currentPage = window.location.hash.substring(1) || 'dashboard';
+            
+            if (adminOnlyPages.includes(currentPage) && currentUser.role !== 'admin') {
+                showAlert('dashboard-alert', 'У вас нет доступа к этой странице', 'danger');
+                showPage('dashboard');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // API функции
+        async function apiRequest(endpoint, options = {}) {
+            const url = `${SCRIPT_URL}${endpoint}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API request failed:', error);
+                throw error;
+            }
+        }
+        
+        async function loginUser(login, password) {
+            try {
+                const response = await apiRequest('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ login, password })
+                });
+                
+                currentUser = response;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Показываем/скрываем элементы в зависимости от роли
+                if (currentUser.role === 'admin') {
+                    document.getElementById('tickets-link').style.display = 'block';
+                    document.getElementById('candidates-link').style.display = 'block';
+                    document.getElementById('sessions-link').style.display = 'block';
+                    document.getElementById('settings-link').style.display = 'block';
+                } else {
+                    document.getElementById('tickets-link').style.display = 'none';
+                    document.getElementById('candidates-link').style.display = 'none';
+                    document.getElementById('sessions-link').style.display = 'none';
+                    document.getElementById('settings-link').style.display = 'none';
+                }
+                
+                showPage('app-page');
+                showPage('dashboard');
+                loadDashboard();
+            } catch (error) {
+                showAlert('login-alert', 'Ошибка входа: неверный логин или пароль', 'danger');
+            }
+        }
+        
+        async function loadDashboard() {
+            try {
+                // Загружаем данные для дашборда
+                const [attestationsData, sessionsData, candidatesData] = await Promise.all([
+                    apiRequest('/attestations'),
+                    apiRequest('/sessions'),
+                    apiRequest('/candidates')
+                ]);
+                
+                attestations = attestationsData;
+                sessions = sessionsData;
+                candidates = candidatesData;
+                
+                // Отображаем статистику
+                const today = new Date().toISOString().split('T')[0];
+                const todayAttestations = attestations.filter(a => a.created_at.includes(today));
+                const passedAttestations = attestations.filter(a => a.status === 'СДАЛ');
+                const failedAttestations = attestations.filter(a => a.status === 'НЕ СДАЛ');
+                
+                document.getElementById('dashboard-stats').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div style="padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3>${attestations.length}</h3>
+                            <p>Всего аттестаций</p>
+                        </div>
+                        <div style="padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3>${todayAttestations.length}</h3>
+                            <p>Аттестаций сегодня</p>
+                        </div>
+                        <div style="padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3>${passedAttestations.length}</h3>
+                            <p>Сдали</p>
+                        </div>
+                        <div style="padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3>${failedAttestations.length}</h3>
+                            <p>Не сдали</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h3>Последние аттестации</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Кандидат</th>
+                                    <th>Результат</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${attestations.slice(0, 5).map(a => `
+                                    <tr>
+                                        <td>${a.created_at.split('T')[0]}</td>
+                                        <td>${a.candidate_name}</td>
+                                        <td>${a.total_percent}%</td>
+                                        <td>
+                                            <span class="badge ${a.status === 'СДАЛ' ? 'badge-success' : a.status === 'ПЕРЕПОДГОТОВКА' ? 'badge-warning' : 'badge-danger'}">
+                                                ${a.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+        
+        async function loadTickets() {
+            try {
+                tickets = await apiRequest('/tickets');
+                groups = await apiRequest('/groups');
+                
+                const ticketsList = document.getElementById('tickets-list');
+                ticketsList.innerHTML = '';
+                
+                tickets.forEach(ticket => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${ticket.id}</td>
+                        <td>${ticket.title}</td>
+                        <td>${ticket.group_name}</td>
+                        <td>${ticket.created_by}</td>
+                        <td>
+                            ${currentUser.role === 'admin' ? `
+                                <button class="btn btn-primary btn-sm edit-ticket" data-id="${ticket.id}">Редактировать</button>
+                                <button class="btn btn-danger btn-sm delete-ticket" data-id="${ticket.id}">Удалить</button>
+                            ` : ''}
+                        </td>
+                    `;
+                    ticketsList.appendChild(row);
+                });
+                
+                // Добавляем обработчики событий
+                document.querySelectorAll('.edit-ticket').forEach(btn => {
+                    btn.addEventListener('click', () => editTicket(btn.dataset.id));
+                });
+                
+                document.querySelectorAll('.delete-ticket').forEach(btn => {
+                    btn.addEventListener('click', () => deleteTicket(btn.dataset.id));
+                });
+            } catch (error) {
+                showAlert('tickets-alert', 'Ошибка загрузки билетов', 'danger');
+                console.error('Error loading tickets:', error);
+            }
+        }
+        
+        async function loadCandidates() {
+            try {
+                candidates = await apiRequest('/candidates');
+                groups = await apiRequest('/groups');
+                subgroups = await apiRequest('/subgroups');
+                
+                const candidatesList = document.getElementById('candidates-list');
+                candidatesList.innerHTML = '';
+                
+                candidates.forEach(candidate => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${candidate.id}</td>
+                        <td>${candidate.full_name}</td>
+                        <td>${candidate.group_name}</td>
+                        <td>${candidate.subgroup_name}</td>
+                        <td>${candidate.language}</td>
+                        <td>${candidate.account}</td>
+                        <td>
+                            ${currentUser.role === 'admin' ? `
+                                <button class="btn btn-primary btn-sm edit-candidate" data-id="${candidate.id}">Редактировать</button>
+                                <button class="btn btn-danger btn-sm delete-candidate" data-id="${candidate.id}">Удалить</button>
+                            ` : ''}
+                        </td>
+                    `;
+                    candidatesList.appendChild(row);
+                });
+                
+                // Добавляем обработчики событий
+                document.querySelectorAll('.edit-candidate').forEach(btn => {
+                    btn.addEventListener('click', () => editCandidate(btn.dataset.id));
+                });
+                
+                document.querySelectorAll('.delete-candidate').forEach(btn => {
+                    btn.addEventListener('click', () => deleteCandidate(btn.dataset.id));
+                });
+            } catch (error) {
+                showAlert('candidates-alert', 'Ошибка загрузки кандидатов', 'danger');
+                console.error('Error loading candidates:', error);
+            }
+        }
+        
+        async function loadSessions() {
+            try {
+                sessions = await apiRequest('/sessions');
+                groups = await apiRequest('/groups');
+                
+                const sessionsList = document.getElementById('sessions-list');
+                sessionsList.innerHTML = '';
+                
+                sessions.forEach(session => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${session.id}</td>
+                        <td>${session.title}</td>
+                        <td>${session.date}</td>
+                        <td>${session.group_name}</td>
+                        <td>${session.candidates.length} кандидатов</td>
+                        <td>
+                            ${currentUser.role === 'admin' ? `
+                                <button class="btn btn-primary btn-sm edit-session" data-id="${session.id}">Редактировать</button>
+                                <button class="btn btn-info btn-sm assign-candidates" data-id="${session.id}">Назначить</button>
+                                <button class="btn btn-danger btn-sm delete-session" data-id="${session.id}">Удалить</button>
+                            ` : ''}
+                        </td>
+                    `;
+                    sessionsList.appendChild(row);
+                });
+                
+                // Добавляем обработчики событий
+                document.querySelectorAll('.edit-session').forEach(btn => {
+                    btn.addEventListener('click', () => editSession(btn.dataset.id));
+                });
+                
+                document.querySelectorAll('.assign-candidates').forEach(btn => {
+                    btn.addEventListener('click', () => showAssignCandidatesModal(btn.dataset.id));
+                });
+                
+                document.querySelectorAll('.delete-session').forEach(btn => {
+                    btn.addEventListener('click', () => deleteSession(btn.dataset.id));
+                });
+            } catch (error) {
+                showAlert('sessions-alert', 'Ошибка загрузки сессий', 'danger');
+                console.error('Error loading sessions:', error);
+            }
+        }
+        
+        async function loadAttestations() {
+            try {
+                const filter = document.getElementById('attestation-filter').value;
+                let url = '/attestations';
+                
+                // Применяем фильтр
+                if (filter === 'today') {
+                    const today = new Date().toISOString().split('T')[0];
+                    attestations = await apiRequest(url);
+                    attestations = attestations.filter(a => a.created_at.includes(today));
+                } else if (filter === 'week') {
+                    const weekAgo = new Date();
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    attestations = await apiRequest(url);
+                    attestations = attestations.filter(a => new Date(a.created_at) >= weekAgo);
+                } else if (filter === 'month') {
+                    const monthAgo = new Date();
+                    monthAgo.setMonth(monthAgo.getMonth() - 1);
+                    attestations = await apiRequest(url);
+                    attestations = attestations.filter(a => new Date(a.created_at) >= monthAgo);
+                } else {
+                    attestations = await apiRequest(url);
+                }
+                
+                const attestationsList = document.getElementById('attestations-list');
+                attestationsList.innerHTML = '';
+                
+                attestations.forEach(attestation => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${attestation.created_at.split('T')[0]}</td>
+                        <td>${attestation.candidate_name}</td>
+                        <td>${attestation.session_name}</td>
+                        <td>${attestation.ticket_name}</td>
+                        <td>${attestation.theory_percent}%</td>
+                        <td>${attestation.practice_percent}%</td>
+                        <td>${attestation.total_percent}%</td>
+                        <td>
+                            <span class="badge ${attestation.status === 'СДАЛ' ? 'badge-success' : attestation.status === 'ПЕРЕПОДГОТОВКА' ? 'badge-warning' : 'badge-danger'}">
+                                ${attestation.status}
+                            </span>
+                        </td>
+                        <td>${attestation.rating}</td>
+                        <td>${attestation.performer_name}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm view-attestation" data-id="${attestation.id}">Просмотр</button>
+                        </td>
+                    `;
+                    attestationsList.appendChild(row);
+                });
+                
+                // Добавляем обработчики событий
+                document.querySelectorAll('.view-attestation').forEach(btn => {
+                    btn.addEventListener('click', () => viewAttestation(btn.dataset.id));
+                });
+            } catch (error) {
+                showAlert('attestations-alert', 'Ошибка загрузки аттестаций', 'danger');
+                console.error('Error loading attestations:', error);
+            }
+        }
+        
+        async function loadNewAttestationPage() {
+            try {
+                sessions = await apiRequest('/sessions');
+                candidates = await apiRequest('/candidates');
+                tickets = await apiRequest('/tickets');
+                groups = await apiRequest('/groups');
+                
+                // Заполняем выпадающий список сессий
+                const sessionSelect = document.getElementById('attestation-session');
+                sessionSelect.innerHTML = '<option value="">Выберите сессию</option>';
+                sessions.forEach(session => {
+                    const option = document.createElement('option');
+                    option.value = session.id;
+                    option.textContent = `${session.title} (${session.date})`;
+                    sessionSelect.appendChild(option);
+                });
+                
+                // Заполняем выпадающий список билетов
+                const ticketSelect = document.getElementById('attestation-ticket');
+                ticketSelect.innerHTML = '<option value="">Выберите билет</option>';
+                tickets.forEach(ticket => {
+                    const option = document.createElement('option');
+                    option.value = ticket.id;
+                    option.textContent = ticket.title;
+                    ticketSelect.appendChild(option);
+                });
+                
+                // Обработчик изменения выбора билета
+                ticketSelect.addEventListener('change', async () => {
+                    if (ticketSelect.value) {
+                        await loadTicketQuestions(ticketSelect.value);
+                    } else {
+                        document.getElementById('questions-container').innerHTML = '';
+                    }
+                });
+            } catch (error) {
+                showAlert('new-attestation-alert', 'Ошибка загрузки данных', 'danger');
+                console.error('Error loading new attestation page:', error);
+            }
+        }
+        
+        async function loadTicketQuestions(ticketId) {
+            try {
+                questions = await apiRequest(`/questions?ticket_id=${ticketId}`);
+                
+                const questionsContainer = document.getElementById('questions-container');
+                questionsContainer.innerHTML = '<h4>Вопросы</h4>';
+                
+                questions.forEach(question => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question-item';
+                    questionDiv.innerHTML = `
+                        <div class="form-group">
+                            <label class="form-label">${question.slot_number}. ${question.text} (${question.type === 'theory' ? 'Теория' : 'Практика'})</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="question-${question.id}" id="question-${question.id}-correct" value="true" required>
+                                    <label class="form-check-label" for="question-${question.id}-correct">Верно</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="question-${question.id}" id="question-${question.id}-incorrect" value="false">
+                                    <label class="form-check-label" for="question-${question.id}-incorrect">Неверно</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    questionsContainer.appendChild(questionDiv);
+                });
+            } catch (error) {
+                console.error('Error loading questions:', error);
+            }
+        }
+        
+        async function loadSettings() {
+            try {
+                const settings = await apiRequest('/settings');
+                
+                document.getElementById('telegram-bot-token').value = settings.telegram_bot_token || '';
+                document.getElementById('telegram-chat-id').value = settings.telegram_chat_id || '';
+            } catch (error) {
+                showAlert('settings-alert', 'Ошибка загрузки настроек', 'danger');
+                console.error('Error loading settings:', error);
+            }
+        }
+        
+        // Обработчики событий
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const login = document.getElementById('login').value;
+            const password = document.getElementById('password').value;
+            await loginUser(login, password);
+        });
+        
+        document.getElementById('logout-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showPage('login-page');
+        });
+        
+        // Навигация
+        document.querySelectorAll('.navbar-item[data-page]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = item.getAttribute('data-page');
+                
+                if (checkAccess()) {
+                    showPage(`${pageId}-page`);
+                    
+                    // Загружаем данные для страницы
+                    if (pageId === 'tickets') {
+                        loadTickets();
+                    } else if (pageId === 'candidates') {
+                        loadCandidates();
+                    } else if (pageId === 'sessions') {
+                        loadSessions();
+                    } else if (pageId === 'attestations') {
+                        loadAttestations();
+                    } else if (pageId === 'new-attestation') {
+                        loadNewAttestationPage();
+                    } else if (pageId === 'settings') {
+                        loadSettings();
+                    } else if (pageId === 'dashboard') {
+                        loadDashboard();
+                    }
+                }
+            });
+        });
+        
+        // Обработчики для модальных окон
+        document.querySelectorAll('[data-dismiss="modal"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.closest('.modal').style.display = 'none';
+            });
+        });
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            // Проверяем, есть ли сохраненный пользователь
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showPage('app-page');
+                showPage('dashboard');
+                loadDashboard();
+            } else {
+                showPage('login-page');
+            }
+            
+            // Обработчик изменения фильтра аттестаций
+            document.getElementById('attestation-filter').addEventListener('change', loadAttestations);
+            
+            // Обработчик для кнопки создания билета
+            document.getElementById('create-ticket-btn').addEventListener('click', () => {
+                showTicketModal();
+            });
+            
+            // Обработчик для кнопки сохранения билета
+            document.getElementById('save-ticket-btn').addEventListener('click', saveTicket);
+            
+            // Обработчик для кнопки добавления вопроса
+            document.getElementById('add-question-btn').addEventListener('click', addQuestionField);
+            
+            // Обработчик для кнопки создания кандидата
+            document.getElementById('create-candidate-btn').addEventListener('click', () => {
+                showCandidateModal();
+            });
+            
+            // Обработчик для кнопки сохранения кандидата
+            document.getElementById('save-candidate-btn').addEventListener('click', saveCandidate);
+            
+            // Обработчик для кнопки создания сессии
+            document.getElementById('create-session-btn').addEventListener('click', () => {
+                showSessionModal();
+            });
+            
+            // Обработчик для кнопки сохранения сессии
+            document.getElementById('save-session-btn').addEventListener('click', saveSession);
+            
+            // Обработчик для кнопки сохранения назначения кандидатов
+            document.getElementById('save-assign-candidates-btn').addEventListener('click', saveAssignCandidates);
+            
+            // Обработчик для формы новой аттестации
+            document.getElementById('new-attestation-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveAttestation();
+            });
+            
+            // Обработчик изменения сессии в форме аттестации
+            document.getElementById('attestation-session').addEventListener('change', updateCandidatesList);
+            
+            // Обработчик для кнопок экспорта
+            document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+            document.getElementById('export-pdf-btn').addEventListener('click', exportPDF);
+            
+            // Обработчик для формы настроек
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveSettings();
+            });
+            
+            // Обработчик для тестовой кнопки Telegram
+            document.getElementById('test-telegram-btn').addEventListener('click', testTelegram);
+        });
+        
+        // Функции для работы с билетами
+        function showTicketModal(ticket = null) {
+            const modal = document.getElementById('ticket-modal');
+            const title = document.getElementById('ticket-modal-title');
+            const form = document.getElementById('ticket-form');
+            
+            if (ticket) {
+                title.textContent = 'Редактировать билет';
+                document.getElementById('ticket-id').value = ticket.id;
+                document.getElementById('ticket-title').value = ticket.title;
+                document.getElementById('ticket-group').value = ticket.group_id;
+                
+                // Загружаем вопросы
+                // TODO: реализовать загрузку вопросов
+            } else {
+                title.textContent = 'Создать билет';
+                form.reset();
+                document.getElementById('ticket-questions').innerHTML = '';
+                
+                // Добавляем 12 вопросов по умолчанию
+                for (let i = 1; i <= 12; i++) {
+                    addQuestionField();
+                }
+            }
+            
+            // Заполняем выпадающий список групп
+            const groupSelect = document.getElementById('ticket-group');
+            groupSelect.innerHTML = '<option value="">Выберите группу</option>';
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.name;
+                groupSelect.appendChild(option);
+            });
+            
+            modal.style.display = 'block';
+        }
+        
+        function addQuestionField() {
+            const questionsContainer = document.getElementById('ticket-questions');
+            const questionCount = questionsContainer.children.length + 1;
+            
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-item';
+            questionDiv.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">Вопрос ${questionCount}</label>
+                    <input type="text" class="form-control" name="question-text[]" placeholder="Текст вопроса" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Тип вопроса</label>
+                    <select class="form-control" name="question-type[]" required>
+                        <option value="theory">Теория</option>
+                        <option value="practice">Практика</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Номер слота</label>
+                    <input type="number" class="form-control" name="question-slot[]" value="${questionCount}" min="1" max="12" required>
+                </div>
+            `;
+            questionsContainer.appendChild(questionDiv);
+        }
+        
+        async function saveTicket() {
+            const form = document.getElementById('ticket-form');
+            const formData = new FormData(form);
+            
+            const ticketData = {
+                title: document.getElementById('ticket-title').value,
+                group_id: document.getElementById('ticket-group').value
+            };
+            
+            const questionsData = [];
+            const questionTexts = formData.getAll('question-text[]');
+            const questionTypes = formData.getAll('question-type[]');
+            const questionSlots = formData.getAll('question-slot[]');
+            
+            for (let i = 0; i < questionTexts.length; i++) {
+                questionsData.push({
+                    text: questionTexts[i],
+                    type: questionTypes[i],
+                    slot_number: questionSlots[i]
+                });
+            }
+            
+            try {
+                await apiRequest('/tickets', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        ticket: ticketData,
+                        questions: questionsData
+                    })
+                });
+                
+                document.getElementById('ticket-modal').style.display = 'none';
+                showAlert('tickets-alert', 'Билет успешно сохранен', 'success');
+                loadTickets();
+            } catch (error) {
+                showAlert('tickets-alert', 'Ошибка сохранения билета', 'danger');
+                console.error('Error saving ticket:', error);
+            }
+        }
+        
+        async function editTicket(id) {
+            const ticket = tickets.find(t => t.id == id);
+            if (ticket) {
+                showTicketModal(ticket);
+            }
+        }
+        
+        async function deleteTicket(id) {
+            if (confirm('Вы уверены, что хотите удалить этот билет?')) {
+                try {
+                    await apiRequest(`/tickets?id=${id}`, { method: 'DELETE' });
+                    showAlert('tickets-alert', 'Билет успешно удален', 'success');
+                    loadTickets();
+                } catch (error) {
+                    showAlert('tickets-alert', 'Ошибка удаления билета', 'danger');
+                    console.error('Error deleting ticket:', error);
+                }
+            }
+        }
+        
+        // Функции для работы с кандидатами
+        function showCandidateModal(candidate = null) {
+            const modal = document.getElementById('candidate-modal');
+            const title = document.getElementById('candidate-modal-title');
+            const form = document.getElementById('candidate-form');
+            
+            if (candidate) {
+                title.textContent = 'Редактировать кандидата';
+                document.getElementById('candidate-id').value = candidate.id;
+                document.getElementById('candidate-fullname').value = candidate.full_name;
+                document.getElementById('candidate-group').value = candidate.group_id;
+                document.getElementById('candidate-subgroup').value = candidate.subgroup_id;
+                document.getElementById('candidate-language').value = candidate.language;
+                document.getElementById('candidate-account').value = candidate.account;
+            } else {
+                title.textContent = 'Добавить кандидата';
+                form.reset();
+            }
+            
+            // Заполняем выпадающий список групп
+            const groupSelect = document.getElementById('candidate-group');
+            groupSelect.innerHTML = '<option value="">Выберите группу</option>';
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.name;
+                groupSelect.appendChild(option);
+            });
+            
+            // Заполняем выпадающий список подгрупп
+            const subgroupSelect = document.getElementById('candidate-subgroup');
+            subgroupSelect.innerHTML = '<option value="">Выберите подгруппу</option>';
+            subgroups.forEach(subgroup => {
+                const option = document.createElement('option');
+                option.value = subgroup.id;
+                option.textContent = subgroup.name;
+                subgroupSelect.appendChild(option);
+            });
+            
+            modal.style.display = 'block';
+        }
+        
+        async function saveCandidate() {
+            const form = document.getElementById('candidate-form');
+            const formData = new FormData(form);
+            
+            const candidateData = {
+                full_name: document.getElementById('candidate-fullname').value,
+                group_id: document.getElementById('candidate-group').value,
+                subgroup_id: document.getElementById('candidate-subgroup').value,
+                language: document.getElementById('candidate-language').value,
+                account: document.getElementById('candidate-account').value
+            };
+            
+            const id = document.getElementById('candidate-id').value;
+            const url = id ? `/candidates?id=${id}` : '/candidates';
+            const method = id ? 'PUT' : 'POST';
+            
+            try {
+                await apiRequest(url, {
+                    method: method,
+                    body: JSON.stringify(candidateData)
+                });
+                
+                document.getElementById('candidate-modal').style.display = 'none';
+                showAlert('candidates-alert', 'Кандидат успешно сохранен', 'success');
+                loadCandidates();
+            } catch (error) {
+                showAlert('candidates-alert', 'Ошибка сохранения кандидата', 'danger');
+                console.error('Error saving candidate:', error);
+            }
+        }
+        
+        async function editCandidate(id) {
+            const candidate = candidates.find(c => c.id == id);
+            if (candidate) {
+                showCandidateModal(candidate);
+            }
+        }
+        
+        async function deleteCandidate(id) {
+            if (confirm('Вы уверены, что хотите удалить этого кандидата?')) {
+                try {
+                    await apiRequest(`/candidates?id=${id}`, { method: 'DELETE' });
+                    showAlert('candidates-alert', 'Кандидат успешно удален', 'success');
+                    loadCandidates();
+                } catch (error) {
+                    showAlert('candidates-alert', 'Ошибка удаления кандидата', 'danger');
+                    console.error('Error deleting candidate:', error);
+                }
+            }
+        }
+        
+        // Функции для работы с сессиями
+        function showSessionModal(session = null) {
+            const modal = document.getElementById('session-modal');
+            const title = document.getElementById('session-modal-title');
+            const form = document.getElementById('session-form');
+            
+            if (session) {
+                title.textContent = 'Редактировать сессию';
+                document.getElementById('session-id').value = session.id;
+                document.getElementById('session-title').value = session.title;
+                document.getElementById('session-date').value = session.date;
+                document.getElementById('session-group').value = session.group_id;
+            } else {
+                title.textContent = 'Создать сессию';
+                form.reset();
+            }
+            
+            // Заполняем выпадающий список групп
+            const groupSelect = document.getElementById('session-group');
+            groupSelect.innerHTML = '<option value="">Выберите группу</option>';
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.name;
+                groupSelect.appendChild(option);
+            });
+            
+            modal.style.display = 'block';
+        }
+        
+        async function saveSession() {
+            const form = document.getElementById('session-form');
+            const formData = new FormData(form);
+            
+            const sessionData = {
+                title: document.getElementById('session-title').value,
+                date: document.getElementById('session-date').value,
+                group_id: document.getElementById('session-group').value
+            };
+            
+            const id = document.getElementById('session-id').value;
+            const url = id ? `/sessions?id=${id}` : '/sessions';
+            const method = id ? 'PUT' : 'POST';
+            
+            try {
+                await apiRequest(url, {
+                    method: method,
+                    body: JSON.stringify(sessionData)
+                });
+                
+                document.getElementById('session-modal').style.display = 'none';
+                showAlert('sessions-alert', 'Сессия успешно сохранена', 'success');
+                loadSessions();
+            } catch (error) {
+                showAlert('sessions-alert', 'Ошибка сохранения сессии', 'danger');
+                console.error('Error saving session:', error);
+            }
+        }
+        
+        async function editSession(id) {
+            const session = sessions.find(s => s.id == id);
+            if (session) {
+                showSessionModal(session);
+            }
+        }
+        
+        async function deleteSession(id) {
+            if (confirm('Вы уверены, что хотите удалить эту сессию?')) {
+                try {
+                    await apiRequest(`/sessions?id=${id}`, { method: 'DELETE' });
+                    showAlert('sessions-alert', 'Сессия успешно удалена', 'success');
+                    loadSessions();
+                } catch (error) {
+                    showAlert('sessions-alert', 'Ошибка удаления сессии', 'danger');
+                    console.error('Error deleting session:', error);
+                }
+            }
+        }
+        
+        async function showAssignCandidatesModal(sessionId) {
+            const modal = document.getElementById('assign-candidates-modal');
+            const listContainer = document.getElementById('assign-candidates-list');
+            
+            document.getElementById('assign-session-id').value = sessionId;
+            
+            // Загружаем кандидатов
+            try {
+                const allCandidates = await apiRequest('/candidates');
+                const session = sessions.find(s => s.id == sessionId);
+                
+                listContainer.innerHTML = '<h5>Выберите кандидатов для сессии:</h5>';
+                
+                allCandidates.forEach(candidate => {
+                    const isAssigned = session.candidates.some(c => c.id == candidate.id);
+                    
+                    const checkbox = document.createElement('div');
+                    checkbox.className = 'form-check';
+                    checkbox.innerHTML = `
+                        <input class="form-check-input" type="checkbox" value="${candidate.id}" id="candidate-${candidate.id}" ${isAssigned ? 'checked' : ''}>
+                        <label class="form-check-label" for="candidate-${candidate.id}">
+                            ${candidate.full_name} (${candidate.group_name})
+                        </label>
+                    `;
+                    listContainer.appendChild(checkbox);
+                });
+                
+                modal.style.display = 'block';
+            } catch (error) {
+                showAlert('sessions-alert', 'Ошибка загрузки кандидатов', 'danger');
+                console.error('Error loading candidates:', error);
+            }
+        }
+        
+        async function saveAssignCandidates() {
+            const sessionId = document.getElementById('assign-session-id').value;
+            const checkboxes = document.querySelectorAll('#assign-candidates-list input[type="checkbox"]:checked');
+            
+            const candidateIds = Array.from(checkboxes).map(checkbox => checkbox.value);
+            
+            try {
+                await apiRequest(`/session_candidates?session_id=${sessionId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ candidate_ids: candidateIds })
+                });
+                
+                document.getElementById('assign-candidates-modal').style.display = 'none';
+                showAlert('sessions-alert', 'Кандидаты успешно назначены', 'success');
+                loadSessions();
+            } catch (error) {
+                showAlert('sessions-alert', 'Ошибка назначения кандидатов', 'danger');
+                console.error('Error assigning candidates:', error);
+            }
+        }
+        
+        // Функции для работы с аттестациями
+        function updateCandidatesList() {
+            const sessionId = document.getElementById('attestation-session').value;
+            const candidateSelect = document.getElementById('attestation-candidate');
+            
+            candidateSelect.innerHTML = '<option value="">Выберите кандидата</option>';
+            
+            if (sessionId) {
+                const session = sessions.find(s => s.id == sessionId);
+                if (session && session.candidates) {
+                    session.candidates.forEach(candidate => {
+                        const option = document.createElement('option');
+                        option.value = candidate.id;
+                        option.textContent = candidate.full_name;
+                        candidateSelect.appendChild(option);
+                    });
+                }
+            }
+        }
+        
+        async function saveAttestation() {
+            const form = document.getElementById('new-attestation-form');
+            const formData = new FormData(form);
+            
+            // Собираем ответы на вопросы
+            const answers = [];
+            questions.forEach(question => {
+                const answerValue = document.querySelector(`input[name="question-${question.id}"]:checked`);
+                if (answerValue) {
+                    answers.push({
+                        question_id: question.id,
+                        slot_number: question.slot_number,
+                        type: question.type,
+                        is_correct: answerValue.value === 'true'
+                    });
+                }
+            });
+            
+            // Проверяем, что на все вопросы даны ответы
+            if (answers.length !== questions.length) {
+                showAlert('new-attestation-alert', 'Ответьте на все вопросы', 'danger');
+                return;
+            }
+            
+            const attestationData = {
+                candidate_id: document.getElementById('attestation-candidate').value,
+                session_id: document.getElementById('attestation-session').value,
+                ticket_id: document.getElementById('attestation-ticket').value,
+                performed_by: currentUser.id,
+                answers: answers,
+                comment: document.getElementById('attestation-comment').value,
+                rating: document.getElementById('attestation-rating').value,
+                send_to_telegram: document.getElementById('send-to-telegram').checked
+            };
+            
+            try {
+                const result = await apiRequest('/attestations', {
+                    method: 'POST',
+                    body: JSON.stringify(attestationData)
+                });
+                
+                // Показываем результаты
+                const resultDiv = document.getElementById('attestation-result');
+                resultDiv.innerHTML = `
+                    <h4>Результаты аттестации</h4>
+                    <p>Теория: ${result.theory_percent}%</p>
+                    <p>Практика: ${result.practice_percent}%</p>
+                    <p>Общий результат: ${result.total_percent}%</p>
+                    <p>Статус: 
+                        <span class="badge ${result.status === 'СДАЛ' ? 'badge-success' : result.status === 'ПЕРЕПОДГОТОВКА' ? 'badge-warning' : 'badge-danger'}">
+                            ${result.status}
+                        </span>
+                    </p>
+                `;
+                resultDiv.style.display = 'block';
+                
+                showAlert('new-attestation-alert', 'Аттестация успешно сохранена', 'success');
+            } catch (error) {
+                showAlert('new-attestation-alert', 'Ошибка сохранения аттестации', 'danger');
+                console.error('Error saving attestation:', error);
+            }
+        }
+        
+        async function viewAttestation(id) {
+            // TODO: реализовать просмотр деталей аттестации
+            alert('Просмотр деталей аттестации будет реализован в будущем');
+        }
+        
+        async function exportCSV() {
+            const filter = document.getElementById('attestation-filter').value;
+            window.open(`${SCRIPT_URL}/reports?type=csv&filter=${filter}`);
+        }
+        
+        async function exportPDF() {
+            const filter = document.getElementById('attestation-filter').value;
+            
+            try {
+                const data = await apiRequest(`/reports?type=pdf&filter=${filter}`);
+                
+                // Используем jsPDF для генерации PDF на клиенте
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                doc.setFontSize(18);
+                doc.text('Отчет по аттестациям', 14, 22);
+                
+                doc.setFontSize(12);
+                let y = 30;
+                
+                // Добавляем данные в PDF
+                data.forEach(attestation => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    
+                    doc.text(`Дата: ${attestation.date}`, 14, y);
+                    doc.text(`Кандидат: ${attestation.candidate_name}`, 14, y + 5);
+                    doc.text(`Результат: ${attestation.total_percent}%`, 14, y + 10);
+                    doc.text(`Статус: ${attestation.status}`, 14, y + 15);
+                    
+                    y += 25;
+                });
+                
+                doc.save('attestations-report.pdf');
+            } catch (error) {
+                showAlert('attestations-alert', 'Ошибка генерации PDF', 'danger');
+                console.error('Error generating PDF:', error);
+            }
+        }
+        
+        // Функции для работы с настройками
+        async function saveSettings() {
+            const settingsData = {
+                telegram_bot_token: document.getElementById('telegram-bot-token').value,
+                telegram_chat_id: document.getElementById('telegram-chat-id').value
+            };
+            
+            try {
+                await apiRequest('/settings', {
+                    method: 'POST',
+                    body: JSON.stringify(settingsData)
+                });
+                
+                showAlert('settings-alert', 'Настройки успешно сохранены', 'success');
+            } catch (error) {
+                showAlert('settings-alert', 'Ошибка сохранения настроек', 'danger');
+                console.error('Error saving settings:', error);
+            }
+        }
+        
+        async function testTelegram() {
+            const message = 'Тестовое сообщение от системы аттестации стажёров';
+            
+            try {
+                await apiRequest('/telegram', {
+                    method: 'POST',
+                    body: JSON.stringify({ message })
+                });
+                
+                showAlert('settings-alert', 'Тестовое сообщение отправлено', 'success');
+            } catch (error) {
+                showAlert('settings-alert', 'Ошибка отправки тестового сообщения', 'danger');
+                console.error('Error sending test message:', error);
+            }
+        }
+    </script>
+</body>
+</html>
