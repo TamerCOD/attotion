@@ -833,36 +833,43 @@
             }
         }
         
-        async function loginUser(login, password) {
-            try {
-                const response = await apiRequest('/login', {
-                    method: 'POST',
-                    body: JSON.stringify({ login, password })
-                });
-                
-                currentUser = response;
-                localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                
-                // Показываем/скрываем элементы в зависимости от роли
-                if (currentUser.role === 'admin') {
-                    document.getElementById('tickets-link').style.display = 'block';
-                    document.getElementById('candidates-link').style.display = 'block';
-                    document.getElementById('sessions-link').style.display = 'block';
-                    document.getElementById('settings-link').style.display = 'block';
-                } else {
-                    document.getElementById('tickets-link').style.display = 'none';
-                    document.getElementById('candidates-link').style.display = 'none';
-                    document.getElementById('sessions-link').style.display = 'none';
-                    document.getElementById('settings-link').style.display = 'none';
-                }
-                
-                showPage('app-page');
-                showPage('dashboard');
-                loadDashboard();
-            } catch (error) {
-                showAlert('login-alert', 'Ошибка входа: неверный логин или пароль', 'danger');
-            }
-        }
+        // Функция для аутентификации пользователя
+async function loginUser(login, password) {
+  try {
+    const response = await apiRequest('/login', {
+      method: 'POST',
+      body: JSON.stringify({ login, password })
+    });
+    
+    // Проверяем, есть ли ошибка в ответе
+    if (response.error) {
+      showAlert('login-alert', 'Ошибка входа: ' + response.error, 'danger');
+      return;
+    }
+    
+    currentUser = response;
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    
+    // Показываем/скрываем элементы в зависимости от роли
+    if (currentUser.role === 'admin') {
+      document.getElementById('tickets-link').style.display = 'block';
+      document.getElementById('candidates-link').style.display = 'block';
+      document.getElementById('sessions-link').style.display = 'block';
+      document.getElementById('settings-link').style.display = 'block';
+    } else {
+      document.getElementById('tickets-link').style.display = 'none';
+      document.getElementById('candidates-link').style.display = 'none';
+      document.getElementById('sessions-link').style.display = 'none';
+      document.getElementById('settings-link').style.display = 'none';
+    }
+    
+    showPage('app-page');
+    showPage('dashboard');
+    loadDashboard();
+  } catch (error) {
+    showAlert('login-alert', 'Ошибка входа: неверный логин или пароль', 'danger');
+  }
+}
         
         async function loadDashboard() {
             try {
@@ -1847,4 +1854,5 @@
         }
     </script>
 </body>
+
 </html>
